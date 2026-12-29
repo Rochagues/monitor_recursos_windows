@@ -1,0 +1,10 @@
+bin/
+obj/
+publicar/
+TestResults/
+.vs/
+*.user
+*.db
+*.db-wal
+*.db-shm
+*.log

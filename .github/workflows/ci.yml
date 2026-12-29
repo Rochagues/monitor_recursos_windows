@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Compilar
+        run: dotnet build PainelPC.slnx -c Release
+      - name: Testar
+        run: dotnet test PainelPC.slnx -c Release --no-build
+      - name: Publicar
+        run: dotnet publish src/PainelPC.App -c Release -r win-x64 --self-contained -o publicar
+      - name: Abrir o app e passar por todas as telas
+        shell: pwsh
+        run: |
+          $p = Start-Process ./publicar/PainelPC.exe -ArgumentList '--teste-de-abertura' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'O app não encerrou em 2 minutos.' }
+          Get-Content "$env:LOCALAPPDATA/PainelPC/logs/*.log" -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "O app encerrou com o código $($p.ExitCode)." }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PainelPC-win-x64
+          path: publicar/
+          retention-days: 14

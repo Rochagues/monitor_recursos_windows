@@ -1,6 +1,6 @@
 # Plano do projeto
 
-Situação: **aguardando aprovação**. Nenhum código foi escrito. Requisitos em [ESPECIFICACAO.md](ESPECIFICACAO.md).
+Situação: **aprovado**, com os padrões sugeridos na seção 11. Em andamento: fase (a). Requisitos em [ESPECIFICACAO.md](ESPECIFICACAO.md).
 
 Nome provisório usado abaixo: `PainelPC`.
 

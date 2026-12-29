@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>PainelPC</AssemblyName>
+    <RootNamespace>PainelPC.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- ThemeMode (tema claro/escuro do WPF) ainda é marcado como experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PainelPC.Core\PainelPC.Core.csproj" />
+    <ProjectReference Include="..\PainelPC.Data\PainelPC.Data.csproj" />
+    <ProjectReference Include="..\PainelPC.Windows\PainelPC.Windows.csproj" />
+  </ItemGroup>
+</Project>

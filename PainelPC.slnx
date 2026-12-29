@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PainelPC.App/PainelPC.App.csproj" />
+    <Project Path="src/PainelPC.Core/PainelPC.Core.csproj" />
+    <Project Path="src/PainelPC.Data/PainelPC.Data.csproj" />
+    <Project Path="src/PainelPC.Elevado/PainelPC.Elevado.csproj" />
+    <Project Path="src/PainelPC.Windows/PainelPC.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PainelPC.Testes/PainelPC.Testes.csproj" />
+  </Folder>
+</Solution>

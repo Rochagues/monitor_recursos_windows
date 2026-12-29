@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Coletores, assinaturas, serviços, tarefas e inicialização. Implementação na fase (a). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PainelPC.Core\PainelPC.Core.csproj" />
+  </ItemGroup>
+</Project>
