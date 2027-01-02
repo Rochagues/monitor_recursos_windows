@@ -11,7 +11,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -20,16 +20,39 @@ jobs:
       - name: Compilar
         run: dotnet build PainelPC.slnx -c Release
       - name: Testar
-        run: dotnet test PainelPC.slnx -c Release --no-build
+        run: dotnet test PainelPC.slnx -c Release --no-build --logger "console;verbosity=detailed"
       - name: Publicar
-        run: dotnet publish src/PainelPC.App -c Release -r win-x64 --self-contained -o publicar
+        shell: pwsh
+        run: |
+          dotnet publish src/PainelPC.App -c Release -r win-x64 --self-contained -o publicar
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item ferramentas/medir-consumo.ps1 publicar/
       - name: Abrir o app e passar por todas as telas
         shell: pwsh
         run: |
-          $p = Start-Process ./publicar/PainelPC.exe -ArgumentList '--teste-de-abertura' -PassThru
-          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'O app não encerrou em 2 minutos.' }
+          $p = Start-Process ./publicar/PainelPC.exe -ArgumentList '--teste-de-abertura', "$PWD/capturas" -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw 'O app não encerrou em 3 minutos.' }
           Get-Content "$env:LOCALAPPDATA/PainelPC/logs/*.log" -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { throw "O app encerrou com o código $($p.ExitCode)." }
+      - name: Capturas de tela no log
+        if: contains(github.event.head_commit.message, '[capturas]')
+        shell: bash
+        run: |
+          for f in capturas/*.png; do echo "CAPTURA $(basename $f) $(base64 -w0 $f)"; done
+      - name: Medir o consumo do app
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[medir]')
+        shell: pwsh
+        run: |
+          Add-Type -Name U -Namespace W -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c);'
+          $p = Start-Process ./publicar/PainelPC.exe -PassThru
+          Start-Sleep 60
+          ./ferramentas/medir-consumo.ps1 -Segundos 120 -Rotulo 'janela aberta'
+          $p.Refresh()
+          [W.U]::ShowWindow($p.MainWindowHandle, 6) | Out-Null
+          Start-Sleep 60
+          ./ferramentas/medir-consumo.ps1 -Segundos 300 -Rotulo 'minimizado'
+          $p.CloseMainWindow() | Out-Null
+          if (-not $p.WaitForExit(30000)) { $p.Kill() }
       - uses: actions/upload-artifact@v4
         with:
           name: PainelPC-win-x64

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
+using PainelPC.App.Modelos;
 using PainelPC.Core;
 using PainelPC.Core.Logs;
 using PainelPC.Data;
@@ -9,17 +10,19 @@ namespace PainelPC.App;
 
 public partial class App : Application
 {
-    /// <summary>Abre a janela, passa por todas as telas e encerra. Usado na integração contínua.</summary>
+    /// <summary>Passa por todas as telas e encerra. Aceita em seguida uma pasta para as capturas.</summary>
     private const string ArgumentoDeTeste = "--teste-de-abertura";
 
     private ILoggerFactory? _logs;
     private ILogger? _log;
+    private ServicoDeMonitoramento? _servico;
     private bool _emTeste;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        _emTeste = e.Args.Contains(ArgumentoDeTeste);
+        var posicaoDoTeste = Array.IndexOf(e.Args, ArgumentoDeTeste);
+        _emTeste = posicaoDoTeste >= 0;
         DispatcherUnhandledException += AoFalhar;
 
         try
@@ -35,15 +38,21 @@ public partial class App : Application
             var versao = banco.LerVersao();
             _log.LogInformation("Banco pronto na versão {Versao}", versao);
 
-            var modelo = new JanelaPrincipalViewModel(caminhos, versao);
+            _servico = new ServicoDeMonitoramento(banco, _log);
+            var modelo = new JanelaPrincipalViewModel(_servico, caminhos, versao, _log, Dispatcher);
             var janela = new JanelaPrincipal { DataContext = modelo };
             MainWindow = janela;
             if (_emTeste)
             {
-                janela.ContentRendered += (_, _) => PercorrerTelas(janela, modelo);
+                ThemeMode = ThemeMode.Light;
+                var teste = new TesteDeAbertura();
+                var capturas = posicaoDoTeste + 1 < e.Args.Length ? e.Args[posicaoDoTeste + 1] : null;
+                janela.ContentRendered += async (_, _) =>
+                    Shutdown(await teste.ExecutarAsync(janela, modelo, _log, capturas));
             }
 
             janela.Show();
+            _servico.Iniciar();
         }
         catch (Exception erro)
         {
@@ -53,21 +62,15 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        // Encerra o laço e o coletor elevado antes de fechar o log.
+        if (_servico is { } servico)
+        {
+            Task.Run(async () => await servico.DisposeAsync()).Wait(TimeSpan.FromSeconds(10));
+        }
+
         _log?.LogInformation("Encerrando (código {Codigo})", e.ApplicationExitCode);
         _logs?.Dispose();
         base.OnExit(e);
-    }
-
-    private void PercorrerTelas(Window janela, JanelaPrincipalViewModel modelo)
-    {
-        foreach (var pagina in modelo.Paginas)
-        {
-            modelo.Selecionada = pagina;
-            janela.UpdateLayout();
-            _log?.LogInformation("Tela aberta: {Tela}", pagina.Titulo);
-        }
-
-        Shutdown(0);
     }
 
     private void AoFalhar(object sender, DispatcherUnhandledExceptionEventArgs e)

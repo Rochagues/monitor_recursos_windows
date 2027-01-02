@@ -1,0 +1,23 @@
+<UserControl x:Class="PainelPC.App.Telas.ConfiguracoesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="clr-namespace:PainelPC.App.Modelos">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+      <TextBlock Text="{Binding Titulo}" FontSize="24" FontWeight="SemiBold" />
+      <TextBlock Text="Métricas detalhadas" FontWeight="SemiBold" Margin="0,16,0,4" />
+      <TextBlock Text="{Binding Metricas.Estado}" TextWrapping="Wrap" />
+      <Button Content="🛡 Ativar disco e rede por processo" Command="{Binding Metricas.Ativar}" Margin="0,6,0,16" HorizontalAlignment="Left" />
+      <ItemsControl ItemsSource="{Binding Detalhes}" IsTabStop="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type m:Detalhe}">
+            <StackPanel Margin="0,0,0,10">
+              <TextBlock Text="{Binding Rotulo}" FontWeight="SemiBold" />
+              <TextBox Text="{Binding Valor, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AutomationProperties.Name="{Binding Rotulo}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

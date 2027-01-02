@@ -8,5 +8,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PainelPC.Testes/PainelPC.Testes.csproj" />
+    <Project Path="tests/PainelPC.Testes.Windows/PainelPC.Testes.Windows.csproj" />
   </Folder>
 </Solution>
