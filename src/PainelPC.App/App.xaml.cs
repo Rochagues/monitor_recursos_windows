@@ -53,10 +53,26 @@ public partial class App : Application
 
             janela.Show();
             _servico.Iniciar();
+            AplicarArgumentos(e.Args, modelo);
         }
         catch (Exception erro)
         {
             Encerrar(erro, "Não foi possível iniciar o PainelPC.");
+        }
+    }
+
+    /// <summary>"--tela processos" abre em uma tela; "--detalhado" já pede disco e rede. Usados na medição.</summary>
+    private static void AplicarArgumentos(string[] argumentos, JanelaPrincipalViewModel modelo)
+    {
+        var posicao = Array.IndexOf(argumentos, "--tela");
+        if (posicao >= 0 && posicao + 1 < argumentos.Length)
+        {
+            modelo.Abrir(argumentos[posicao + 1]);
+        }
+
+        if (argumentos.Contains("--detalhado"))
+        {
+            modelo.Metricas.Ativar.Execute(null);
         }
     }
 

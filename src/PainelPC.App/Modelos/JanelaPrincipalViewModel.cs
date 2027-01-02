@@ -21,7 +21,7 @@ public sealed class JanelaPrincipalViewModel : ObservableObject
         ServicoDeMonitoramento servico, CaminhosDoApp caminhos, int versaoDoBanco, ILogger log, Dispatcher interface_)
     {
         _servico = servico;
-        var metricas = new MetricasDetalhadasViewModel(servico, log);
+        var metricas = Metricas = new MetricasDetalhadasViewModel(servico, log);
         var secoes = CatalogoDeSecoes.Todas.ToDictionary(s => s.Id);
         _visaoGeral = new VisaoGeralViewModel(secoes["visao-geral"]);
         Paginas = CatalogoDeSecoes.Todas.Select(secao => secao.Id switch
@@ -49,6 +49,18 @@ public sealed class JanelaPrincipalViewModel : ObservableObject
     }
 
     public IReadOnlyList<PaginaViewModel> Paginas { get; }
+
+    public MetricasDetalhadasViewModel Metricas { get; }
+
+    /// <summary>Abre a tela pelo identificador do catálogo, se existir.</summary>
+    public void Abrir(string id)
+    {
+        var indice = CatalogoDeSecoes.Todas.ToList().FindIndex(s => s.Id == id);
+        if (indice >= 0)
+        {
+            Selecionada = Paginas[indice];
+        }
+    }
 
     public PaginaViewModel Selecionada
     {

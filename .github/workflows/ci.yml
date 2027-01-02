@@ -38,21 +38,35 @@ jobs:
         if: contains(github.event.head_commit.message, '[capturas]')
         shell: bash
         run: |
-          for f in capturas/*.png; do echo "CAPTURA $(basename $f) $(base64 -w0 $f)"; done
+          for f in capturas/*.png; do base64 -w 4000 "$f" | sed "s/^/CAPTURA $(basename $f) /"; done
       - name: Medir o consumo do app
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[medir]')
         shell: pwsh
         run: |
           Add-Type -Name U -Namespace W -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c);'
-          $p = Start-Process ./publicar/PainelPC.exe -PassThru
-          Start-Sleep 60
-          ./ferramentas/medir-consumo.ps1 -Segundos 120 -Rotulo 'janela aberta'
+          function Abrir($argumentos) {
+              $p = Start-Process ./publicar/PainelPC.exe -ArgumentList $argumentos -PassThru
+              Start-Sleep 60
+              $p
+          }
+          function Fechar($p) {
+              $p.CloseMainWindow() | Out-Null
+              if (-not $p.WaitForExit(30000)) { $p.Kill() }
+              Start-Sleep 10
+          }
+          $p = Abrir '--tela', 'processos'
+          ./ferramentas/medir-consumo.ps1 -Segundos 180 -Rotulo 'tela Processos aberta'
           $p.Refresh()
           [W.U]::ShowWindow($p.MainWindowHandle, 6) | Out-Null
           Start-Sleep 60
           ./ferramentas/medir-consumo.ps1 -Segundos 300 -Rotulo 'minimizado'
-          $p.CloseMainWindow() | Out-Null
-          if (-not $p.WaitForExit(30000)) { $p.Kill() }
+          Fechar $p
+          $p = Abrir '--tela', 'processos', '--detalhado'
+          if (-not (Get-Process PainelPC.Elevado -ErrorAction SilentlyContinue)) { throw 'O coletor elevado não iniciou.' }
+          ./ferramentas/medir-consumo.ps1 -Segundos 180 -Rotulo 'Processos com disco e rede ativos'
+          Fechar $p
+          Start-Sleep 5
+          if (Get-Process PainelPC.Elevado -ErrorAction SilentlyContinue) { throw 'O coletor elevado continuou aberto.' }
       - uses: actions/upload-artifact@v4
         with:
           name: PainelPC-win-x64
