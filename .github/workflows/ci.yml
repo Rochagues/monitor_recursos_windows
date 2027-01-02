@@ -35,7 +35,7 @@ jobs:
           Get-Content "$env:LOCALAPPDATA/PainelPC/logs/*.log" -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { throw "O app encerrou com o código $($p.ExitCode)." }
       - name: Capturas de tela no log
-        if: contains(github.event.head_commit.message, '[capturas]')
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[capturas]')
         shell: bash
         run: |
           for f in capturas/*.png; do base64 -w 4000 "$f" | sed "s/^/CAPTURA $(basename $f) /"; done
@@ -64,9 +64,24 @@ jobs:
           $p = Abrir '--tela', 'processos', '--detalhado'
           if (-not (Get-Process PainelPC.Elevado -ErrorAction SilentlyContinue)) { throw 'O coletor elevado não iniciou.' }
           ./ferramentas/medir-consumo.ps1 -Segundos 180 -Rotulo 'Processos com disco e rede ativos'
+          $p.Refresh()
+          [W.U]::ShowWindow($p.MainWindowHandle, 6) | Out-Null
+          Start-Sleep 60
+          ./ferramentas/medir-consumo.ps1 -Segundos 300 -Rotulo 'minimizado com disco e rede ativos'
           Fechar $p
           Start-Sleep 5
           if (Get-Process PainelPC.Elevado -ErrorAction SilentlyContinue) { throw 'O coletor elevado continuou aberto.' }
+      - name: Conferir o histórico gravado durante a medição
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[medir]')
+        shell: pwsh
+        run: |
+          $p = Start-Process ./publicar/PainelPC.exe -ArgumentList '--teste-de-abertura', "$PWD/depois" -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw 'O app não encerrou em 3 minutos.' }
+          $linha = Get-Content "$env:LOCALAPPDATA/PainelPC/logs/*.log" | Select-String 'Aplicativos no histórico' | Select-Object -Last 1
+          $linha
+          if ($linha -match 'histórico: 0$') { throw 'O histórico ficou vazio.' }
+          Get-Content "$env:LOCALAPPDATA/PainelPC/logs/*.log" | Select-String '\[ERR\]|\[CRI\]|\[AVI\]'
+          bash -c 'base64 -w 4000 depois/tela3.png | sed "s/^/CAPTURA historico.png /"'
       - uses: actions/upload-artifact@v4
         with:
           name: PainelPC-win-x64

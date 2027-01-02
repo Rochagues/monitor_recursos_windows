@@ -34,7 +34,7 @@
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding ConsumoProprio}" Margin="12,4" FontSize="12" />
     <ListBox x:Name="Menu" DockPanel.Dock="Left" Width="220" Margin="8"
              ItemsSource="{Binding Paginas}" SelectedItem="{Binding Selecionada, Mode=TwoWay}"
-             AutomationProperties.Name="Navegação">
+             AutomationProperties.Name="Navegação" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
       <ListBox.ItemContainerStyle>
         <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
           <Setter Property="AutomationProperties.Name" Value="{Binding Titulo}" />

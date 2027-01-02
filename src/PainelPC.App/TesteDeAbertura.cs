@@ -51,6 +51,11 @@ internal sealed class TesteDeAbertura : TraceListener
                 falhou |= processos.Linhas.Count == 0;
             }
 
+            if (pagina is HistoricoViewModel historico)
+            {
+                log.LogInformation("Aplicativos no histórico: {Quantidade}", historico.Aplicativos.Count);
+            }
+
             janela.UpdateLayout();
             log.LogInformation("Tela aberta: {Tela}", pagina.Titulo);
             if (pastaDasCapturas is not null && indice < 4)

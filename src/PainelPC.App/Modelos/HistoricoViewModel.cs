@@ -164,7 +164,8 @@ public sealed class HistoricoViewModel : PaginaViewModel
             OnPropertyChanged(nameof(MemoriaDaMaquina));
             Selecionado = _todos.FirstOrDefault(a => a.App.Chave == nome) ?? _todos.FirstOrDefault();
             Estado = _todos.Count == 0
-                ? "Ainda não há dados neste período. O histórico é gravado enquanto o PainelPC está aberto."
+                ? "Ainda não há dados neste período. O histórico é gravado enquanto o PainelPC está aberto; "
+                    + "os primeiros dados aparecem após cerca de 2 minutos."
                 : $"{_todos.Count} aplicativos. {sistema.Count} minutos coletados no período.";
         }
         catch (Exception e)
